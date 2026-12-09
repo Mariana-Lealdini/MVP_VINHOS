@@ -45,7 +45,7 @@ MVP_VINHOS/
 │   └── MachineLearning/
 │       ├── data/               CSVs originais e conjunto de teste
 │       ├── notebooks/          notebook do Colab
-│       └── pipelines/          modelo exportado (.pkl)
+│       └── pipelines/          modelo escolhido e modelos de comparação (.pkl)
 ├── front/
 │   ├── index.html
 │   ├── styles.css
@@ -60,7 +60,7 @@ MVP_VINHOS/
 
 ## Notebook de *machine learning*
 
-O notebook `api/MachineLearning/notebooks/MVP_Vinhos.ipynb` documenta todo o processo: carga dos dados por URL, limpeza, separação em treino e teste, padronização e normalização, comparação de KNN, Árvore de Classificação, Naive Bayes e SVM com validação cruzada e *pipelines*, otimização de hiperparâmetros, avaliação final e exportação do modelo.
+O notebook `api/MachineLearning/notebooks/MVP_Vinhos.ipynb` documenta todo o processo: carga dos dados por URL, limpeza, separação em treino e teste, padronização e normalização, comparação de KNN, Árvore de Classificação, Naive Bayes e SVM com validação cruzada e *pipelines*, otimização de hiperparâmetros, avaliação final e exportação do modelo e dos modelos de comparação usados nos testes.
 
 [Abrir o notebook no Google Colab](https://colab.research.google.com/github/Mariana-Lealdini/MVP_VINHOS/blob/main/api/MachineLearning/notebooks/MVP_Vinhos.ipynb)
 
@@ -219,14 +219,18 @@ http://127.0.0.1:5000
 
 Os testes ficam na pasta `api/tests` e são executados com `pytest -v`, a partir da pasta `api`.
 
-**`test_modelo.py`:** garante que o modelo atenda aos requisitos de desempenho no conjunto de teste exportado pelo notebook, formado por 1.064 vinhos que o modelo nunca viu. Se o modelo for substituído por um com desempenho inferior, o teste falha e impede a implantação.
+**`test_modelo.py`:** garante que o modelo atenda aos requisitos de desempenho no conjunto de teste exportado pelo notebook, formado por 1.064 vinhos que os modelos nunca viram. O mesmo teste é aplicado a três modelos exportados pelo notebook: o modelo escolhido (KNN) e os modelos otimizados da Árvore de Classificação e do Naive Bayes. Apenas o modelo escolhido atende aos limites, e os testes dos outros dois falham, o que mostra que o PyTest impede a implantação de um modelo com desempenho inferior.
 
-| Métrica | Limite mínimo | Resultado do modelo atual |
-|---|---|---|
-| Acurácia | 0,58 | 0,608 |
-| F1 macro | 0,55 | 0,586 |
+| Teste | Modelo | Acurácia | F1 macro | Resultado |
+|---|---|---|---|---|
+| | Limite mínimo | 0,58 | 0,55 | |
+| `test_modelo_knn` | KNN (escolhido) | 0,608 | 0,586 | PASSED |
+| `test_modelo_arvore` | Árvore de Classificação | 0,551 | 0,516 | FAILED |
+| `test_modelo_nb` | Naive Bayes | 0,548 | 0,534 | FAILED |
 
-O F1 macro é a métrica principal porque dá o mesmo peso às três classes, e a classe alta é a mais rara do dataset. Os limites ficam um pouco abaixo do resultado atual e bem acima da linha de base. O mesmo arquivo também verifica que um modelo com o arquivo alterado não é carregado.
+Por isso, a execução de `pytest -v` termina com `2 failed, 22 passed`. As duas falhas são esperadas. O SVM não entra na comparação porque ficou tecnicamente empatado com o modelo escolhido na validação cruzada e também atenderia aos limites, com acurácia de 0,591 no teste.
+
+O F1 macro é a métrica principal porque dá o mesmo peso a todas as classes. O mesmo arquivo também verifica que um modelo com o arquivo alterado não é carregado.
 
 **`test_api.py`:** verifica a rota de predição, incluindo a resposta igual à do notebook para o vinho 1 da seção 14 e a recusa de valores fora das faixas, campos ausentes, campos desconhecidos e textos no lugar de números.
 
@@ -242,7 +246,7 @@ As práticas da disciplina Desenvolvimento de Software Seguro aplicadas na aplic
 - **Sem banco de dados:** as consultas não são armazenadas.
 - **Versões fixadas:** o `requirements.txt` fixa a versão de cada biblioteca, o que permite verificar vulnerabilidades conhecidas.
 
-Para trocar o modelo, é preciso gerar o novo `.pkl` pelo notebook, atualizar o valor de `HASH_MODELO` em `api/config.py` e executar os testes antes de colocá-lo em uso.
+Para trocar o modelo, é preciso gerar o novo `.pkl` pelo notebook, atualizar o valor de `HASH_MODELO` em `api/config.py` e executar os testes antes de colocá-lo em uso. Os hashes dos modelos de comparação ficam no mesmo arquivo.
 
 ---
 
