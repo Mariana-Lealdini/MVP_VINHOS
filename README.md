@@ -1,15 +1,9 @@
-# MVP Vinhos — Classificação da Qualidade de Vinhos
+# MVP Vinhos: Classificação da Qualidade de Vinhos
 
 Este projeto tem como objetivo prever a qualidade de um vinho a partir das suas medidas químicas, classificando-a como **baixa**, **média** ou **alta**.
 O modelo de *machine learning* foi construído em um notebook no Google Colab e é servido de forma embarcada por uma API Flask, consumida por um front-end em HTML, CSS e JavaScript puro.
 
 O MVP reúne o conteúdo da sprint Qualidade de Software, Segurança e Sistemas Inteligentes.
-
----
-
-## Vídeo de apresentação
-
-O vídeo, de até 3 minutos, mostra a aplicação rodando e chamando o modelo. Ele está no arquivo `video/apresentacao.mp4` e também pode ser assistido pelo [Google Drive](COLOCAR_O_LINK_AQUI).
 
 ---
 
@@ -50,9 +44,6 @@ MVP_VINHOS/
 │   ├── index.html
 │   ├── styles.css
 │   └── scripts.js
-├── video/
-│   ├── apresentacao.mp4        vídeo de apresentação
-│   └── link_drive.txt          link do vídeo no Google Drive
 └── README.md
 ```
 
@@ -121,6 +112,8 @@ Este comando instala as bibliotecas descritas no arquivo `requirements.txt`, com
 ```
 (env)$ pytest -v
 ```
+
+O resultado esperado é `2 failed, 22 passed`. As duas falhas são intencionais, como explicado na seção [Testes automatizados](#testes-automatizados).
 
 **4. Execute a API:**
 
@@ -254,19 +247,19 @@ Para trocar o modelo, é preciso gerar o novo `.pkl` pelo notebook, atualizar o 
 
 O modelo é servido de forma embarcada: o próprio back-end carrega o arquivo `.pkl` e realiza as predições. O código da API segue o princípio da responsabilidade única:
 
-- **`model/`** — classes `Modelo` (carga e predição), `PreProcessador` (preparação da entrada), `Carregador` (leitura do conjunto de teste), `Avaliador` (cálculo das métricas) e funções de integridade
-- **`schemas/`** — contratos de entrada e saída da API usando Pydantic, responsáveis pela validação dos dados
-- **`app.py`** — rotas que recebem as requisições HTTP e retornam as respostas
+- **`model/`**: classes `Modelo` (carga e predição), `PreProcessador` (preparação da entrada), `Carregador` (leitura do conjunto de teste), `Avaliador` (cálculo das métricas) e funções de integridade
+- **`schemas/`**: contratos de entrada e saída da API usando Pydantic, responsáveis pela validação dos dados
+- **`app.py`**: rotas que recebem as requisições HTTP e retornam as respostas
 
 ---
 
 ## Tecnologias utilizadas
 
 - [Python](https://www.python.org/)
-- [scikit-learn](https://scikit-learn.org/) — modelo de *machine learning*
-- [pandas](https://pandas.pydata.org/) — manipulação dos dados
+- [scikit-learn](https://scikit-learn.org/): modelo de *machine learning*
+- [pandas](https://pandas.pydata.org/): manipulação dos dados
 - [Flask](https://flask.palletsprojects.com/)
-- [Flask-OpenAPI3](https://luolingchun.github.io/flask-openapi3/) — documentação Swagger automática
-- [Pydantic](https://docs.pydantic.dev/) — validação de dados
-- [PyTest](https://docs.pytest.org/) — testes automatizados
+- [Flask-OpenAPI3](https://luolingchun.github.io/flask-openapi3/): documentação Swagger automática
+- [Pydantic](https://docs.pydantic.dev/): validação de dados
+- [PyTest](https://docs.pytest.org/): testes automatizados
 - HTML5, CSS3 e JavaScript puro (Fetch API) no front-end

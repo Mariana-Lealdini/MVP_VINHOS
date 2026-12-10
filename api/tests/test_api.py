@@ -5,7 +5,7 @@ Executar a partir da pasta api/ com: pytest -v tests/test_api.py
 
 import pytest
 
-from app import app
+from app import STATUS_ERRO_VALIDACAO, app
 from config import ORDEM_CLASSES
 
 
@@ -67,7 +67,7 @@ def test_predicao_igual_a_do_notebook(client, vinho_tinto):
 def test_valor_fora_da_faixa_e_recusado(client, vinho_tinto, campo, valor):
     resposta = client.post("/predicao", json={**vinho_tinto, campo: valor})
 
-    assert resposta.status_code == 422
+    assert resposta.status_code == STATUS_ERRO_VALIDACAO
     assert campo in resposta.get_json()["message"]
 
 
@@ -75,7 +75,7 @@ def test_valor_fora_da_faixa_e_recusado(client, vinho_tinto, campo, valor):
 def test_tipo_do_vinho_aceita_apenas_0_ou_1(client, vinho_tinto, valor):
     resposta = client.post("/predicao", json={**vinho_tinto, "tipo_branco": valor})
 
-    assert resposta.status_code == 422
+    assert resposta.status_code == STATUS_ERRO_VALIDACAO
     assert "tipo_branco" in resposta.get_json()["message"]
 
 
@@ -83,7 +83,7 @@ def test_tipo_do_vinho_aceita_apenas_0_ou_1(client, vinho_tinto, valor):
 def test_valor_que_nao_e_numero_e_recusado(client, vinho_tinto, valor):
     resposta = client.post("/predicao", json={**vinho_tinto, "alcool": valor})
 
-    assert resposta.status_code == 422
+    assert resposta.status_code == STATUS_ERRO_VALIDACAO
     assert "alcool" in resposta.get_json()["message"]
 
 
@@ -96,18 +96,18 @@ def test_campo_ausente_e_recusado(client, vinho_tinto):
     del vinho_tinto["ph"]
     resposta = client.post("/predicao", json=vinho_tinto)
 
-    assert resposta.status_code == 422
+    assert resposta.status_code == STATUS_ERRO_VALIDACAO
     assert "ph: campo obrigatório" in resposta.get_json()["message"]
 
 
 def test_campo_desconhecido_e_recusado(client, vinho_tinto):
     resposta = client.post("/predicao", json={**vinho_tinto, "nome": "Vinho X"})
-    assert resposta.status_code == 422
+    assert resposta.status_code == STATUS_ERRO_VALIDACAO
 
 
 def test_corpo_que_nao_e_json_e_recusado(client):
     resposta = client.post("/predicao", data="texto", content_type="application/json")
-    assert resposta.status_code == 422
+    assert resposta.status_code == STATUS_ERRO_VALIDACAO
 
 
 def test_resposta_de_erro_nao_repete_o_valor_enviado(client, vinho_tinto):
